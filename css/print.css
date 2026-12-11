@@ -1,0 +1,76 @@
+/* =========================================================
+   A4 Print / Save-as-PDF Stylesheet
+   ========================================================= */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm;
+}
+
+html,
+body {
+  height: auto !important;
+  background: #ffffff !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.no-print {
+  display: none !important;
+}
+
+.workspace {
+  display: block !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+.preview-pane {
+  display: block !important;
+  height: auto !important;
+  overflow: visible !important;
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+.preview-stage {
+  display: block !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.paper-scaler {
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.invoice-sheet {
+  width: 100% !important;
+  min-height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+.parties-table,
+.billing-table tr,
+.inv-words-box,
+.inv-extra-block,
+.inv-payment-box,
+.inv-footer {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.billing-table thead {
+  display: table-header-group;
+}
+
+.billing-table tfoot {
+  display: table-row-group;
+}
