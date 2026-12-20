@@ -17,10 +17,14 @@
   <!-- Top App Bar (Hidden on Print) -->
   <header class="app-bar no-print">
     <div class="app-bar-left">
-      <div class="brand-mark" aria-hidden="true">₹</div>
+      <div class="brand-mark" id="brandMark" aria-hidden="true">₹</div>
       <div class="brand-text">
         <h1 class="brand-title">Bill Generator</h1>
         <span class="save-indicator" id="saveIndicator">Draft saved</span>
+      </div>
+      <div class="history-undo-group" role="group" aria-label="Undo and Redo">
+        <button type="button" class="icon-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled aria-label="Undo">↶</button>
+        <button type="button" class="icon-btn" id="btnRedo" title="Redo (Ctrl+Y)" disabled aria-label="Redo">↷</button>
       </div>
     </div>
 
@@ -30,7 +34,12 @@
         <button type="button" class="swatch active" data-theme="slate" title="Classic Slate" aria-label="Classic Slate"></button>
         <button type="button" class="swatch" data-theme="indigo" title="Royal Indigo" aria-label="Royal Indigo"></button>
         <button type="button" class="swatch" data-theme="emerald" title="Forest Emerald" aria-label="Forest Emerald"></button>
+        <button type="button" class="swatch" data-theme="teal" title="Ocean Teal" aria-label="Ocean Teal"></button>
+        <button type="button" class="swatch" data-theme="crimson" title="Royal Crimson" aria-label="Royal Crimson"></button>
         <button type="button" class="swatch" data-theme="mono" title="Monochrome Ink" aria-label="Monochrome Ink"></button>
+        <label class="swatch swatch-custom" title="Custom Accent Color" aria-label="Custom Accent Color">
+          <input type="color" id="customAccentInput" value="#1e293b" />
+        </label>
       </div>
     </div>
 
@@ -39,31 +48,39 @@
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M10 4v12M4 10h12" stroke-linecap="round" />
         </svg>
-        <span>New</span>
+        <span class="btn-label">New</span>
       </button>
 
-      <button type="button" class="btn btn-ghost" id="btnSaveBill" title="Save this invoice to history">
+      <button type="button" class="btn btn-ghost" id="btnSaveBill" title="Save this invoice to history (Ctrl+S)">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path d="M4 3h9l3 3v11H4V3z" stroke-linejoin="round" />
           <path d="M7 3v4h6V3M7 17v-5h6v5" stroke-linejoin="round" />
         </svg>
-        <span>Save</span>
+        <span class="btn-label">Save</span>
       </button>
 
-      <button type="button" class="btn btn-ghost" id="btnHistory" title="Open saved invoices">
+      <button type="button" class="btn btn-ghost" id="btnHistory" title="Open saved invoices &amp; analytics">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path d="M4 6h12M4 10h12M4 14h8" stroke-linecap="round" />
         </svg>
-        <span>Saved</span>
+        <span class="btn-label">Saved</span>
         <span class="count-pill" id="historyCount">0</span>
       </button>
 
-      <button type="button" class="btn btn-secondary" id="btnCopyText" title="Copy formatted plain-text bill for WhatsApp or Email">
+      <button type="button" class="btn btn-secondary" id="btnWhatsApp" title="Share bill summary on WhatsApp">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M16.5 9.8a6.5 6.5 0 0 1-9.6 5.7L3.5 16.5l1-3.2A6.5 6.5 0 1 1 16.5 9.8Z" stroke-linejoin="round" />
+          <path d="M8 7.5c.3-.3.6-.3.8 0l.8 1.1c.2.2.1.6-.1.8l-.4.4c.4.8 1 1.4 1.8 1.8l.4-.4c.2-.2.6-.3.8-.1l1.1.8c.3.2.3.5 0 .8-.5.5-1.3.7-2 .4-1.7-.7-3.4-2.4-4.1-4.1-.3-.7-.1-1.5.4-2Z" />
+        </svg>
+        <span class="btn-label">WhatsApp</span>
+      </button>
+
+      <button type="button" class="btn btn-secondary" id="btnCopyText" title="Copy formatted plain-text bill">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <rect x="7" y="7" width="9" height="10" rx="1.5" />
           <path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-6A1.5 1.5 0 0 0 4 4.5v7A1.5 1.5 0 0 0 5.5 13H7" />
         </svg>
-        <span>Copy Text</span>
+        <span class="btn-label">Copy</span>
       </button>
 
       <button type="button" class="btn btn-primary" id="btnPrint" title="Print or Save as PDF (Ctrl+P)">
@@ -71,13 +88,19 @@
           <path d="M6 7V3h8v4M6 14H4a1.5 1.5 0 0 1-1.5-1.5v-4A1.5 1.5 0 0 1 4 7h12a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 16 14h-2" />
           <rect x="6" y="11" width="8" height="6" rx="1" />
         </svg>
-        <span>Print / Save PDF</span>
+        <span>Print / PDF</span>
       </button>
     </div>
   </header>
 
+  <!-- Mobile View Switcher (Visible on <= 880px, Hidden on Print) -->
+  <div class="mobile-tabs no-print" id="mobileTabs" role="tablist">
+    <button type="button" class="mobile-tab active" data-pane="editor" role="tab" aria-selected="true">Edit Invoice</button>
+    <button type="button" class="mobile-tab" data-pane="preview" role="tab" aria-selected="false">Live Preview</button>
+  </div>
+
   <!-- Main Split Workspace -->
-  <main class="workspace">
+  <main class="workspace" id="workspace">
     <!-- Left Column: Editor Panel (Hidden on Print) -->
     <aside class="editor-pane no-print" id="editorPane" aria-label="Invoice Editor">
       <div class="editor-scroll">
@@ -90,6 +113,29 @@
             </button>
           </div>
           <div class="card-body">
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="docType">Document Type</label>
+                <select id="docType">
+                  <option value="invoice">Service Bill / Invoice</option>
+                  <option value="tax_invoice">Tax Invoice (GST)</option>
+                  <option value="quotation">Quotation / Estimate</option>
+                  <option value="proforma">Proforma Invoice</option>
+                  <option value="receipt">Payment Receipt</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="currencySelect">Currency</label>
+                <select id="currencySelect">
+                  <option value="INR">INR (₹)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AED">AED</option>
+                </select>
+              </div>
+            </div>
+
             <div class="field">
               <label for="docTitle">Document Title</label>
               <input type="text" id="docTitle" placeholder="INVOICE / SERVICE BILL" />
@@ -104,8 +150,25 @@
                 </div>
               </div>
               <div class="field">
-                <label for="invoiceDate">Date</label>
+                <label for="invoiceDate">Invoice Date</label>
                 <input type="date" id="invoiceDate" />
+              </div>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="dueDate">Due Date <span class="opt">(optional)</span></label>
+                <input type="date" id="dueDate" />
+              </div>
+              <div class="field">
+                <label>Quick Terms</label>
+                <div class="chip-row">
+                  <button type="button" class="chip" data-due-days="0" title="Due on invoice date">0d</button>
+                  <button type="button" class="chip" data-due-days="7" title="Net 7 days">7d</button>
+                  <button type="button" class="chip" data-due-days="15" title="Net 15 days">15d</button>
+                  <button type="button" class="chip" data-due-days="30" title="Net 30 days">30d</button>
+                  <button type="button" class="chip" data-due-days="clear" title="Clear due date">✕</button>
+                </div>
               </div>
             </div>
 
@@ -131,6 +194,13 @@
               <input type="text" id="customStatusText" placeholder="e.g. 50% Advance Paid" />
             </div>
 
+            <div class="toggle-row">
+              <label class="switch-label">
+                <input type="checkbox" id="showWatermark" />
+                <span>Show diagonal status stamp watermark (e.g. PAID)</span>
+              </label>
+            </div>
+
             <!-- Optional Logo -->
             <div class="logo-row">
               <div class="logo-meta">
@@ -152,7 +222,7 @@
         <section class="editor-card" data-section="provider">
           <div class="card-header">
             <h2>From (Service Provider)</h2>
-            <button type="button" class="text-btn" id="btnSaveProvider" title="Remember your details for future invoices">
+            <button type="button" class="text-btn" id="btnSaveProvider" title="Remember your details, logo, payment info &amp; signature for future invoices">
               Save as Default
             </button>
           </div>
@@ -188,8 +258,19 @@
         <section class="editor-card" data-section="client">
           <div class="card-header">
             <h2>Bill To (Client)</h2>
+            <button type="button" class="text-btn" id="btnSaveClient" title="Save this client to your address book">
+              + Save Client
+            </button>
           </div>
           <div class="card-body">
+            <!-- Saved Clients Quick Picker -->
+            <div class="saved-picker-row hidden" id="savedClientBar">
+              <select id="savedClientSelect" aria-label="Load saved client">
+                <option value="">Fill from saved clients...</option>
+              </select>
+              <button type="button" class="icon-btn danger" id="btnDeleteClient" title="Delete selected saved client" disabled>✕</button>
+            </div>
+
             <div class="field">
               <label for="clientName">Client Name / Store Name</label>
               <input type="text" id="clientName" placeholder="e.g. Sharma Heritage Crafts" />
@@ -219,12 +300,35 @@
         <section class="editor-card" data-section="items">
           <div class="card-header">
             <h2>1. Billing Summary</h2>
-            <button type="button" class="btn btn-xs btn-primary" id="btnAddItem">+ Add Item</button>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-xs btn-primary" id="btnAddItem">+ Add Item</button>
+            </div>
           </div>
           <div class="card-body">
             <div class="field">
               <label for="summaryTitle">Section Heading</label>
               <input type="text" id="summaryTitle" placeholder="1. Billing Summary" />
+            </div>
+
+            <!-- Billing Table Mode + HSN -->
+            <div class="table-mode-bar">
+              <div class="segmented segmented-two" role="group" aria-label="Table column style" id="tableModeGroup">
+                <button type="button" class="seg-btn active" data-tmode="package">Package / Offered</button>
+                <button type="button" class="seg-btn" data-tmode="itemized">Qty × Rate</button>
+              </div>
+              <label class="switch-label compact-switch">
+                <input type="checkbox" id="showHsn" />
+                <span>HSN/SAC</span>
+              </label>
+            </div>
+
+            <!-- Reusable Service Catalog Quick Insert -->
+            <div class="saved-picker-row hidden" id="catalogBar">
+              <select id="catalogSelect" aria-label="Insert item from saved catalog">
+                <option value="">Insert saved service preset...</option>
+              </select>
+              <button type="button" class="btn btn-xs btn-secondary" id="btnInsertCatalog" disabled>Insert</button>
+              <button type="button" class="icon-btn danger" id="btnDeleteCatalog" title="Remove selected preset" disabled>✕</button>
             </div>
 
             <div class="items-list" id="itemsList" aria-label="Line items">
@@ -234,17 +338,17 @@
             <!-- Pricing & Discount Controls -->
             <div class="pricing-box">
               <div class="pricing-header">
-                <span class="pricing-title">Package Pricing &amp; Totals</span>
+                <span class="pricing-title">Pricing, Tax &amp; Totals</span>
                 <div class="segmented" role="group" aria-label="Pricing mode" id="pricingModeGroup">
                   <button type="button" class="seg-btn active" data-mode="package">Set Net Total</button>
                   <button type="button" class="seg-btn" data-mode="discount">Set Discount</button>
-                  <button type="button" class="seg-btn" data-mode="sum">Sum Offered</button>
+                  <button type="button" class="seg-btn" data-mode="sum" id="sumModeBtn">Sum Offered</button>
                 </div>
               </div>
 
               <div class="pricing-summary-strip">
                 <div class="metric">
-                  <span class="metric-label">Standard Package Value</span>
+                  <span class="metric-label" id="editorStdMetricLabel">Standard Value</span>
                   <strong class="metric-val" id="editorStandardTotal">₹14,999</strong>
                 </div>
                 <div class="metric">
@@ -252,15 +356,15 @@
                   <strong class="metric-val text-green" id="editorDiscountVal">− ₹9,999</strong>
                 </div>
                 <div class="metric">
-                  <span class="metric-label">Net Payable</span>
+                  <span class="metric-label" id="editorNetMetricLabel">Net Payable</span>
                   <strong class="metric-val" id="editorNetTotal">₹5,000</strong>
                 </div>
               </div>
 
               <div class="field-row two-col" id="packageTargetWrap">
                 <div class="field">
-                  <label for="packageNetInput">Offered Package Total (INR)</label>
-                  <input type="number" id="packageNetInput" min="0" step="1" placeholder="5000" />
+                  <label for="packageNetInput">Offered Package Total (<span class="cur-code">INR</span>)</label>
+                  <input type="number" id="packageNetInput" min="0" step="any" placeholder="5000" />
                 </div>
                 <div class="field">
                   <label for="discountLabelInput">Discount Row Label</label>
@@ -270,8 +374,8 @@
 
               <div class="field-row two-col hidden" id="fixedDiscountWrap">
                 <div class="field">
-                  <label for="fixedDiscountInput">Discount Amount (INR)</label>
-                  <input type="number" id="fixedDiscountInput" min="0" step="1" placeholder="9999" />
+                  <label for="fixedDiscountInput">Discount Amount (<span class="cur-code">INR</span>)</label>
+                  <input type="number" id="fixedDiscountInput" min="0" step="any" placeholder="9999" />
                 </div>
                 <div class="field">
                   <label>Quick Discount %</label>
@@ -286,7 +390,7 @@
 
               <div class="field-row two-col">
                 <div class="field">
-                  <label for="standardLabelInput">Standard Total Label</label>
+                  <label for="standardLabelInput">Subtotal / Standard Label</label>
                   <input type="text" id="standardLabelInput" placeholder="Standard Package Value" />
                 </div>
                 <div class="field">
@@ -296,16 +400,41 @@
               </div>
 
               <!-- Optional GST Toggle -->
+              <div class="toggle-stack">
+                <div class="toggle-row">
+                  <label class="switch-label">
+                    <input type="checkbox" id="enableGst" />
+                    <span>Include GST / Tax</span>
+                  </label>
+                  <div class="gst-controls hidden" id="gstControls">
+                    <select id="gstType" aria-label="Tax split mode">
+                      <option value="single">Single</option>
+                      <option value="cgst_sgst">CGST+SGST</option>
+                      <option value="igst">IGST</option>
+                    </select>
+                    <input type="text" id="gstLabel" value="GST" aria-label="Tax label" />
+                    <input type="number" id="gstRate" min="0" max="100" step="0.5" value="18" aria-label="Tax rate percent" />
+                    <span class="unit">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Advance / Partial Payment -->
               <div class="toggle-row">
                 <label class="switch-label">
-                  <input type="checkbox" id="enableGst" />
-                  <span>Include GST / Tax</span>
+                  <input type="checkbox" id="enableAdvance" />
+                  <span>Deduct Advance / Amount Paid</span>
                 </label>
-                <div class="gst-controls hidden" id="gstControls">
-                  <input type="text" id="gstLabel" value="GST" aria-label="Tax label" />
-                  <input type="number" id="gstRate" min="0" max="100" step="0.5" value="18" aria-label="Tax rate percent" />
-                  <span class="unit">%</span>
+                <div class="advance-control hidden" id="advanceControls">
+                  <input type="number" id="advancePaidInput" min="0" step="any" placeholder="0" aria-label="Advance paid amount" />
                 </div>
+              </div>
+
+              <div class="toggle-row">
+                <label class="switch-label">
+                  <input type="checkbox" id="enableRoundOff" />
+                  <span>Round off final total to nearest whole number</span>
+                </label>
               </div>
 
               <div class="toggle-row">
@@ -318,7 +447,7 @@
               <div class="toggle-row">
                 <label class="switch-label">
                   <input type="checkbox" id="hideZeroDiscount" checked />
-                  <span>Hide discount row when discount is ₹0</span>
+                  <span>Hide discount row when discount is 0</span>
                 </label>
               </div>
 
@@ -331,7 +460,7 @@
                 <input
                   type="text"
                   id="amountWordsOverride"
-                  placeholder="Auto-calculated in Indian numbering system"
+                  placeholder="Auto-calculated amount in words"
                 />
               </div>
             </div>
@@ -346,11 +475,12 @@
           <div class="card-body">
             <!-- Custom Numbered Sections (2., 3., ...) -->
             <div class="sub-block">
-              <div class="label-between">
-                <span class="sub-block-title">Additional Numbered Sections (e.g. Maintenance Scope, Terms)</span>
+              <div class="label-between wrap-row">
+                <span class="sub-block-title">Additional Numbered Sections</span>
                 <div class="inline-actions">
-                  <button type="button" class="text-btn" id="btnAddScopeTemplate">+ Scope Template</button>
-                  <button type="button" class="btn btn-xs btn-secondary" id="btnAddSection">+ Section</button>
+                  <button type="button" class="text-btn" id="btnAddScopeTemplate">+ Scope</button>
+                  <button type="button" class="text-btn" id="btnAddTermsTemplate">+ Terms</button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="btnAddSection">+ Custom</button>
                 </div>
               </div>
               <div id="extraSectionsList" class="extra-sections-list">
@@ -358,7 +488,7 @@
               </div>
             </div>
 
-            <!-- Payment / UPI Details -->
+            <!-- Payment / UPI Details + QR -->
             <div class="sub-block">
               <label class="switch-label">
                 <input type="checkbox" id="enablePaymentDetails" />
@@ -367,7 +497,7 @@
               <div class="sub-fields hidden" id="paymentDetailsFields">
                 <div class="field-row two-col">
                   <div class="field">
-                    <label for="payUpi">UPI ID</label>
+                    <label for="payUpi">UPI ID <span class="opt">(auto-generates QR)</span></label>
                     <input type="text" id="payUpi" placeholder="yourname@okaxis" />
                   </div>
                   <div class="field">
@@ -385,6 +515,10 @@
                     <input type="text" id="payIfsc" placeholder="HDFC0001234" />
                   </div>
                 </div>
+                <label class="switch-label">
+                  <input type="checkbox" id="showUpiQr" checked />
+                  <span>Include scannable UPI QR Code on invoice</span>
+                </label>
               </div>
             </div>
 
@@ -395,6 +529,20 @@
                 <span>Show Authorized Signatory &amp; Footer Note</span>
               </label>
               <div class="sub-fields hidden" id="signatureFields">
+                <div class="sig-pad-box">
+                  <div class="label-between">
+                    <span class="field-label-inline">Digital Signature <span class="opt">(draw or upload)</span></span>
+                    <div class="inline-actions">
+                      <label class="text-btn file-label">
+                        Upload
+                        <input type="file" id="sigUploadInput" accept="image/*" hidden />
+                      </label>
+                      <button type="button" class="text-btn" id="btnClearSig">Clear</button>
+                    </div>
+                  </div>
+                  <canvas id="sigCanvas" class="sig-canvas" width="380" height="96"></canvas>
+                </div>
+
                 <div class="field">
                   <label for="signatoryLabel">Signatory Label</label>
                   <input type="text" id="signatoryLabel" placeholder="Authorized Signatory" />
@@ -424,14 +572,33 @@
       </div>
     </aside>
 
-    <!-- Right Column: Live A4 Preview Canvas -->
-    <section class="preview-pane" aria-label="Live Invoice Preview">
+    <!-- Right Column: Live Print Preview Canvas -->
+    <section class="preview-pane" id="previewPane" aria-label="Live Invoice Preview">
       <div class="preview-toolbar no-print">
         <div class="preview-meta">
-          <span class="badge-a4">A4 Print Preview</span>
+          <select id="paperSizeSelect" class="mini-select" title="Paper size" aria-label="Paper size">
+            <option value="A4">A4</option>
+            <option value="Letter">Letter</option>
+          </select>
+          <select id="layoutStyleSelect" class="mini-select" title="Template style" aria-label="Template style">
+            <option value="classic">Classic</option>
+            <option value="modern">Modern</option>
+          </select>
+          <select id="densitySelect" class="mini-select" title="Spacing density" aria-label="Spacing density">
+            <option value="compact">Compact</option>
+            <option value="standard" selected>Standard</option>
+            <option value="spacious">Spacious</option>
+          </select>
+          <span class="badge-pages" id="pageEstimateBadge" title="Estimated printed page count">1 Page</span>
           <span class="preview-hint" id="previewCompleteness">Ready to print or save as PDF</span>
         </div>
+
         <div class="zoom-controls">
+          <label class="fit-page-toggle" title="Automatically scale print output to fit cleanly on 1 page">
+            <input type="checkbox" id="fitOnePageToggle" />
+            <span>Fit 1 Page</span>
+          </label>
+          <button type="button" class="icon-btn" id="btnToggleFocus" title="Expand / collapse preview">⤢</button>
           <button type="button" class="icon-btn" id="btnZoomOut" title="Zoom out">−</button>
           <span class="zoom-readout" id="zoomReadout">100%</span>
           <button type="button" class="icon-btn" id="btnZoomIn" title="Zoom in">+</button>
@@ -441,8 +608,11 @@
 
       <div class="preview-stage" id="previewStage">
         <div class="paper-scaler" id="paperScaler">
-          <!-- The Printable A4 Invoice Document -->
-          <article class="invoice-sheet theme-slate" id="invoiceSheet">
+          <!-- The Printable Invoice Document -->
+          <article class="invoice-sheet theme-slate layout-classic density-standard paper-a4" id="invoiceSheet">
+            <!-- Optional Watermark Stamp -->
+            <div class="inv-watermark hidden" id="pvWatermark" aria-hidden="true">PAID</div>
+
             <!-- Header -->
             <header class="inv-header">
               <div class="inv-brand-row">
@@ -461,6 +631,10 @@
                 <div class="inv-meta-item">
                   <span class="inv-meta-label">Date:</span>
                   <span class="inv-meta-value" id="pvDate">11 December 2026</span>
+                </div>
+                <div class="inv-meta-item hidden" id="pvDueDateRow">
+                  <span class="inv-meta-label">Due Date:</span>
+                  <span class="inv-meta-value" id="pvDueDate"></span>
                 </div>
                 <div class="inv-meta-item inv-meta-status">
                   <span class="inv-meta-label">Payment Status:</span>
@@ -490,8 +664,8 @@
             <!-- Section 1: Billing Summary -->
             <section class="inv-billing">
               <h2 class="inv-section-heading" id="pvSummaryTitle">1. Billing Summary</h2>
-              <table class="billing-table">
-                <thead>
+              <table class="billing-table" id="pvBillingTable">
+                <thead id="pvItemsHead">
                   <tr>
                     <th class="col-num">#</th>
                     <th class="col-desc">Item / Service Description</th>
@@ -508,7 +682,7 @@
               </table>
 
               <div class="inv-words-box">
-                <span class="inv-words-label">Amount in Words:</span>
+                <span class="inv-words-label" id="pvWordsLabel">Amount in Words:</span>
                 <span class="inv-words-value" id="pvAmountWords">Rupees Five Thousand Only (₹5,000/-)</span>
               </div>
             </section>
@@ -516,7 +690,7 @@
             <!-- Optional Numbered Sections -->
             <div id="pvExtraSections" class="inv-extra-sections"></div>
 
-            <!-- Optional Payment Details -->
+            <!-- Optional Payment Details + Scannable UPI QR -->
             <section id="pvPaymentBox" class="inv-payment-box hidden"></section>
 
             <!-- Optional Signature & Footer -->
@@ -535,8 +709,40 @@
           <h2 id="drawerTitle">Saved Invoices</h2>
           <p class="drawer-sub">Stored locally in your browser</p>
         </div>
-        <button type="button" class="icon-btn" id="btnCloseHistory" aria-label="Close">✕</button>
+        <div class="inline-actions">
+          <button type="button" class="btn btn-xs btn-secondary" id="btnExportCsv" title="Export saved bills ledger as CSV">Export CSV</button>
+          <button type="button" class="icon-btn" id="btnCloseHistory" aria-label="Close">✕</button>
+        </div>
       </div>
+
+      <!-- Mini Analytics Summary -->
+      <div class="drawer-stats" id="drawerStats">
+        <div class="stat-pill">
+          <span class="stat-label">Total Billed</span>
+          <strong class="stat-val" id="statTotalBilled">₹0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Paid</span>
+          <strong class="stat-val text-green" id="statTotalPaid">₹0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Pending</span>
+          <strong class="stat-val text-amber" id="statTotalPending">₹0</strong>
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="drawer-controls">
+        <input type="search" id="historySearch" class="drawer-search" placeholder="Search invoice no. or client..." />
+        <div class="filter-pills" id="historyFilterPills" role="group" aria-label="Filter by status">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="Paid">Paid</button>
+          <button type="button" class="filter-pill" data-filter="Pending">Pending</button>
+          <button type="button" class="filter-pill" data-filter="Partially Paid">Partial</button>
+          <button type="button" class="filter-pill" data-filter="Overdue">Overdue</button>
+        </div>
+      </div>
+
       <div class="drawer-body" id="historyList">
         <!-- Rendered dynamically -->
       </div>
@@ -546,6 +752,7 @@
   <!-- Toast Notification -->
   <div class="toast hidden no-print" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/qrcode.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/defaults.js"></script>
   <script src="js/storage.js"></script>
